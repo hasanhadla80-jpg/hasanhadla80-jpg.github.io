@@ -605,7 +605,7 @@ if(location.hash.indexOf("#podcast-")===0){
 #compass:before{content:"▼";position:absolute;left:50%;top:2px;transform:translateX(-50%);color:var(--gold);font-size:20px;z-index:4}
 #dial .tick{position:absolute;left:50%;top:50%;width:2px;height:10px;background:var(--muted);opacity:.55;transform-origin:0 0}
 #dial .tick.major{height:16px;width:3px;background:var(--gold);opacity:.9}
-#dial{position:absolute;inset:0;transition:transform .15s linear}
+#dial{position:absolute;inset:0;will-change:transform}
 #dial .dir{position:absolute;font-weight:700;color:var(--muted);font-size:17px;transform:translate(-50%,-50%)}
 #dial .dir.n{color:var(--gold);font-size:21px}
 #qiblaMark{position:absolute;left:50%;top:50%;width:0;height:0}
@@ -617,10 +617,11 @@ if(location.hash.indexOf("#podcast-")===0){
 #qiblaCam{position:relative;width:100%;max-width:520px;aspect-ratio:3/4;max-height:74vh;margin:14px auto 0;border:2px solid var(--gold);border-radius:18px;overflow:hidden;background:#000}
 #qiblaCam[hidden]{display:none}
 #qiblaVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#qiblaCamSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#qiblaCamBeam{position:absolute;left:50%;bottom:0;width:0;height:64%;border-left:3px dashed var(--gold);transform-origin:50% 100%;transform:translateX(-50%);pointer-events:none;will-change:transform}
+#qiblaCam.aligned #qiblaCamBeam{border-color:#35d07f}
 #qiblaCamCenter{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55);transform:translateX(-50%);pointer-events:none}
 #qiblaCamCenter:before{content:"▼";position:absolute;left:50%;top:8px;transform:translateX(-50%);color:#fff;font-size:20px;text-shadow:0 1px 6px #000}
-#qiblaCamMark{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:left .12s linear;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
+#qiblaCamMark{position:absolute;left:50%;top:36%;transform:translate3d(-50%,-50%,0);text-align:center;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
 #qiblaCamMark .k{font-size:54px;line-height:1}
 #qiblaCamMark .a{font-size:30px;color:var(--gold);line-height:1}
 #qiblaCam.aligned{border-color:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.45)}
@@ -631,6 +632,12 @@ if(location.hash.indexOf("#podcast-")===0){
 #qiblaCamStats b{color:var(--gold)}
 #qiblaCamStop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:46px}
 #qiblaInfo b{color:var(--gold);font-size:20px}
+#qiblaCal{max-width:520px;margin:14px auto 0;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+#qiblaCal .cal-row{display:flex;align-items:center;gap:8px;direction:ltr;margin:10px 0}
+#qiblaCal input[type=range]{flex:1;min-height:44px;accent-color:var(--gold)}
+#qiblaCal .cal-btn{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-family:inherit;font-weight:700;cursor:pointer}
+#qiblaCalVal{font-weight:800;color:var(--gold);direction:ltr}
+#qiblaDiag{font-size:12.5px;color:var(--muted);line-height:1.9;direction:rtl}
 .adhkar-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .atab{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:30px;padding:7px 22px;font-size:15.5px;cursor:pointer;font-family:inherit}
 .atab.on{background:var(--gold);color:#fff}
@@ -719,12 +726,27 @@ if(location.hash.indexOf("#podcast-")===0){
     <button class="tbtn wide" id="qiblaCamBtn" type="button">📷 افتح الكاميرا لاتجاه القبلة</button>
     <div id="qiblaCam" hidden>
       <video id="qiblaVideo" autoplay muted playsinline aria-label="كاميرا اتجاه القبلة"></video>
-      <svg id="qiblaCamSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line id="qiblaCamBeam" x1="50" y1="100" x2="50" y2="38" stroke="#B07C48" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+      <div id="qiblaCamBeam" aria-hidden="true"></div>
       <div id="qiblaCamCenter"></div>
       <div id="qiblaCamMark"><div class="k">🕋</div><div class="a">⬆</div></div>
       <div id="qiblaCamMsg">جارٍ تجهيز الكاميرا والقبلة…</div>
       <div id="qiblaCamStats"></div>
       <button class="tbtn" id="qiblaCamStop" type="button">⏹ إيقاف الكاميرا</button>
+    </div>
+    <div id="qiblaCal">
+      <b>معايرة القبلة لهذا الهاتف</b>
+      <p class="note" style="margin-top:6px">قف باتجاه قبلة معروف بدقة (مثلاً من Google Qibla Finder) ثم اضغط زر المعايرة مرة واحدة، وستُحفظ لهذا الهاتف.</p>
+      <div class="cal-row">
+        <button class="cal-btn" type="button" data-cal="-5">−5°</button>
+        <button class="cal-btn" type="button" data-cal="-1">−1°</button>
+        <input id="qiblaCalRange" type="range" min="-90" max="90" step="0.5" value="0" aria-label="إزاحة معايرة القبلة بالدرجات">
+        <button class="cal-btn" type="button" data-cal="1">+1°</button>
+        <button class="cal-btn" type="button" data-cal="5">+5°</button>
+      </div>
+      <div>الإزاحة الحالية: <span id="qiblaCalVal">0.0°</span></div>
+      <button class="tbtn wide" id="qiblaCalNow" type="button">أنا الآن باتجاه القبلة تماماً — عيّر على هذا الاتجاه</button>
+      <button class="tbtn ghost" id="qiblaCalReset" type="button" style="margin-top:8px">إعادة ضبط المعايرة</button>
+      <div id="qiblaDiag"></div>
     </div>
     <p class="note" id="qiblaCamNote" style="text-align:center">وضع الكاميرا: أمسك الهاتف عمودياً كأنك تصوّر، ولفّ حتى تصل الكعبة 🕋 إلى الخط الأوسط. الكاميرا لا تُسجَّل ولا تُرسل؛ تُعرض على شاشتك فقط.</p>
     <div class="compass-wrap">
@@ -767,8 +789,9 @@ if(location.hash.indexOf("#podcast-")===0){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var KAABA={lat:21.422487,lon:39.826206};
-var state={lat:null,lon:null,place:"",tz:null,timings:null,timer:null,heading:null,magneticHeading:null,declination:null,bearing:null,gpsAccuracy:null,headingAccuracy:null,absoluteSeen:false,watchId:null,lastInfo:0,camStream:null,camMagnetic:null,camHeading:null,camAligned:false,lastVibrate:0};
+var state={lat:null,lon:null,place:"",tz:null,timings:null,timer:null,heading:null,magneticHeading:null,declination:null,bearing:null,gpsAccuracy:null,headingAccuracy:null,absoluteSeen:false,watchId:null,lastInfo:0,camStream:null,camMagnetic:null,camHeading:null,camAligned:false,lastVibrate:0,calOffset:0,iosAlphaOffset:null,rawCamMagnetic:null,targetHeading:null,targetCamHeading:null,displayHeading:null,displayCamHeading:null,rafId:null,lastFrame:0,lastCamText:0,lastDiagText:"",qiblaCacheKey:null,distKm:null};
 try{var saved=JSON.parse(localStorage.getItem("mqm-place")||"null");if(saved&&saved.lat)state=Object.assign(state,saved);}catch(e){}
+try{state.calOffset=parseFloat(localStorage.getItem("mqm-qibla-cal")||"0")||0;}catch(e){}
 function save(){try{localStorage.setItem("mqm-place",JSON.stringify({lat:state.lat,lon:state.lon,place:state.place}));}catch(e){}}
 document.querySelectorAll(".tools-tab").forEach(function(b){b.onclick=function(){
   document.querySelectorAll(".tools-tab").forEach(function(x){x.classList.toggle("on",x===b)});
@@ -776,6 +799,65 @@ document.querySelectorAll(".tools-tab").forEach(function(b){b.onclick=function()
 };});
 (function(){var dial=$("dial");for(var i=0;i<72;i++){var t=document.createElement("span");t.className="tick"+(i%6===0?" major":"");t.style.transform="rotate("+(i*5)+"deg) translateY(calc(var(--compass-size)/-2 + 4px)) translateX(-50%)";dial.appendChild(t);}})();
 function rad(d){return d*Math.PI/180}
+function norm360(d){return ((d%360)+360)%360}
+function angDiff(a,b){return ((a-b+540)%360)-180}
+function vecAzimuth(alpha,beta,gamma,vx,vy,vz){
+  if(alpha===null||alpha===undefined||beta===null||beta===undefined||gamma===null||gamma===undefined)return null;
+  var a=rad(alpha),b=rad(beta),g=rad(gamma);
+  var x1=vx*Math.cos(g)+vz*Math.sin(g),y1=vy,z1=-vx*Math.sin(g)+vz*Math.cos(g);
+  var x2=x1,y2=y1*Math.cos(b)-z1*Math.sin(b);
+  var east=x2*Math.cos(a)-y2*Math.sin(a),north=x2*Math.sin(a)+y2*Math.cos(a);
+  if(Math.hypot(east,north)<0.08)return null;
+  return norm360(Math.atan2(east,north)*180/Math.PI);
+}
+function ensureQiblaCache(){
+  if(state.lat===null)return false;
+  var key=state.lat.toFixed(3)+","+state.lon.toFixed(3);
+  if(state.qiblaCacheKey!==key){
+    state.qiblaCacheKey=key;
+    state.bearing=qiblaBearing(state.lat,state.lon);
+    state.declination=magneticDeclination(state.lat,state.lon);
+    state.distKm=distanceKm(state.lat,state.lon);
+  }
+  return true;
+}
+function trueHeading(magnetic){return magnetic===null||magnetic===undefined?null:norm360(magnetic+(state.declination||0)+(state.calOffset||0));}
+function learnIosOffset(e,webkitHeading){
+  if(state.headingAccuracy!==null&&state.headingAccuracy<0)return;
+  if(state.headingAccuracy!==null&&state.headingAccuracy>25)return;
+  var tilt=Math.cos(rad(e.beta||0))*Math.cos(rad(e.gamma||0));
+  if(tilt<0.72)return;
+  var top=vecAzimuth(e.alpha,e.beta,e.gamma,0,1,0);
+  if(top===null)return;
+  var off=angDiff(webkitHeading,top);
+  if(state.iosAlphaOffset===null)state.iosAlphaOffset=off;
+  else state.iosAlphaOffset=norm360(state.iosAlphaOffset+angDiff(off,state.iosAlphaOffset)*0.06);
+  if(state.iosAlphaOffset>180)state.iosAlphaOffset-=360;
+}
+function cameraMagnetic(e,isAbs,screenAngle){
+  var rel=vecAzimuth(e.alpha,e.beta,e.gamma,0,0,-1);
+  if(typeof e.webkitCompassHeading==="number"){
+    if(state.headingAccuracy!==null&&state.headingAccuracy<0)return null;
+    learnIosOffset(e,e.webkitCompassHeading);
+    if(rel!==null&&state.iosAlphaOffset!==null)return norm360(rel+state.iosAlphaOffset);
+    return norm360(e.webkitCompassHeading+screenAngle);
+  }
+  if(!isAbs&&!state.absoluteSeen)return null;
+  return rel;
+}
+function topMagnetic(e,isAbs,screenAngle){
+  var rel=vecAzimuth(e.alpha,e.beta,e.gamma,0,1,0);
+  if(typeof e.webkitCompassHeading==="number"){
+    if(state.headingAccuracy!==null&&state.headingAccuracy<0)return null;
+    learnIosOffset(e,e.webkitCompassHeading);
+    if(rel!==null&&state.iosAlphaOffset!==null&&Math.cos(rad(e.beta||0))*Math.cos(rad(e.gamma||0))>0.35)
+      return norm360(rel+state.iosAlphaOffset);
+    return norm360(e.webkitCompassHeading+screenAngle);
+  }
+  if(!isAbs&&!state.absoluteSeen)return null;
+  return rel;
+}
+
 /* Magnetic declination: WMM2025 model, adapted from magvar 2.2.0
    Copyright (c) 2025 Darren Yeates — MIT License (permission notice retained in source package). */
 var WMM={g:[[0,0,0,0,0,0,0,0,0,0,0,0,0],[-29351.8,-1410.8,0,0,0,0,0,0,0,0,0,0,0],[-2556.6,2951.1,1649.3,0,0,0,0,0,0,0,0,0,0],[1361.0,-2404.1,1243.8,453.6,0,0,0,0,0,0,0,0,0],[895.0,799.5,55.7,-281.1,12.1,0,0,0,0,0,0,0,0],[-233.2,368.9,187.2,-138.7,-142.0,20.9,0,0,0,0,0,0,0],[64.4,63.8,76.9,-115.7,-40.9,14.9,-60.7,0,0,0,0,0,0],[79.5,-77.0,-8.8,59.3,15.8,2.5,-11.1,14.2,0,0,0,0,0],[23.2,10.8,-17.5,2.0,-21.7,16.9,15.0,-16.8,0.9,0,0,0,0],[4.6,7.8,3.0,-0.2,-2.5,-13.1,2.4,8.6,-8.7,-12.9,0,0,0],[-1.3,-6.4,0.2,2.0,-1.0,-0.6,-0.9,1.5,0.9,-2.7,-3.9,0,0],[2.9,-1.5,-2.5,2.4,-0.6,-0.1,-0.6,-0.1,1.1,-1.0,-0.2,2.6,0],[-2.0,-0.2,0.3,1.2,-1.3,0.6,0.6,0.5,-0.1,-0.4,-0.2,-1.3,-0.7]],h:[[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,4545.4,0,0,0,0,0,0,0,0,0,0,0],[0,-3133.6,-815.1,0,0,0,0,0,0,0,0,0,0],[0,-56.6,237.5,-549.5,0,0,0,0,0,0,0,0,0],[0,278.6,-133.9,212.0,-375.6,0,0,0,0,0,0,0,0],[0,45.4,220.2,-122.9,43.0,106.1,0,0,0,0,0,0,0],[0,-18.4,16.8,48.8,-59.8,10.9,72.7,0,0,0,0,0,0],[0,-48.9,-14.4,-1.0,23.4,-7.4,-25.1,-2.3,0,0,0,0,0],[0,7.1,-12.6,11.4,-9.7,12.7,0.7,-5.2,3.9,0,0,0,0],[0,-24.8,12.2,8.3,-3.3,-5.2,7.2,-0.6,0.8,10.0,0,0,0],[0,3.3,0.0,2.4,5.3,-9.1,0.4,-4.2,-3.8,0.9,-9.1,0,0],[0,0,2.9,-0.6,0.2,0.5,-0.3,-1.2,-1.7,-2.9,-1.8,-2.3,0],[0,-1.3,0.7,1.0,-1.4,0.0,0.6,-0.1,0.8,0.1,-1.0,0.1,0.2]],gt:[[0,0,0,0,0,0,0,0,0,0,0,0,0],[12.0,9.7,0,0,0,0,0,0,0,0,0,0,0],[-11.6,-5.2,-8.0,0,0,0,0,0,0,0,0,0,0],[-1.3,-4.2,0.4,-15.6,0,0,0,0,0,0,0,0,0],[-1.6,-2.4,-6.0,5.6,-7.0,0,0,0,0,0,0,0,0],[0.6,1.4,0.0,0.6,2.2,0.9,0,0,0,0,0,0,0],[-0.2,-0.4,0.9,1.2,-0.9,0.3,0.9,0,0,0,0,0,0],[-0,-0.1,-0.1,0.5,-0.1,-0.8,-0.8,0.8,0,0,0,0,0],[-0.1,0.2,0.0,0.5,-0.1,0.3,0.2,-0,0.2,0,0,0,0],[-0,-0.1,0.1,0.3,-0.3,0,0.3,-0.1,0.1,-0.1,0,0,0],[0.1,0.0,0.1,0.1,-0,-0.3,0,-0.1,-0.1,-0,-0,0,0],[0,-0,0,0,0,-0.1,0,-0,-0.1,-0.1,-0.1,-0.1,0],[0,0,-0,-0,-0,-0,0.1,-0,0,0,-0.1,-0,-0.1]],ht:[[0,0,0,0,0,0,0,0,0,0,0,0,0],[0,-21.5,0,0,0,0,0,0,0,0,0,0,0],[0,-27.7,-12.1,0,0,0,0,0,0,0,0,0,0],[0,4.0,-0.3,-4.1,0,0,0,0,0,0,0,0,0],[0,-1.1,4.1,1.6,-4.4,0,0,0,0,0,0,0,0],[0,-0.5,2.2,0.4,1.7,1.9,0,0,0,0,0,0,0],[0,0.3,-1.6,-0.4,0.9,0.7,0.9,0,0,0,0,0,0],[0,0.6,0.5,-0.8,0.0,-1.0,0.6,-0.2,0,0,0,0,0],[0,-0.2,0.5,-0.4,0.4,-0.5,-0.6,0.3,0.2,0,0,0,0],[0,-0.3,0.3,-0.3,0.3,0.2,-0.1,-0.2,0.4,0.1,0,0,0],[0,0,-0,-0.2,0.1,-0.1,0.1,0.0,-0.1,0.2,-0,0,0],[0,-0,0.1,-0,0.1,-0,-0,0.1,-0,0,0,0,0],[0,-0,0,-0.1,0.1,-0,-0,-0,0,-0,-0,0,-0.1]]};
@@ -819,13 +901,13 @@ function distanceKm(lat,lon){
   return Math.round(2*R*Math.asin(Math.sqrt(h)));
 }
 var dirs=["الشمال","الشمال الشرقي","الشرق","الجنوب الشرقي","الجنوب","الجنوب الغربي","الغرب","الشمال الغربي"];
+function renderQiblaText(){ if(state.lat===null)return; renderQibla(); }
 function renderQibla(){
   if(state.lat===null)return;
-  state.bearing=qiblaBearing(state.lat,state.lon);
-  state.declination=magneticDeclination(state.lat,state.lon);
-  if(state.magneticHeading!==null){state.heading=(state.magneticHeading+state.declination+360)%360;$("dial").style.transform="rotate("+(-state.heading)+"deg)";}
+  ensureQiblaCache();
+  if(state.magneticHeading!==null){state.heading=trueHeading(state.magneticHeading);state.targetHeading=state.heading;}
   $("qiblaMark").style.transform="rotate("+state.bearing+"deg)";
-  var html="اتجاه القبلة من <b>"+(state.place||"موقعك")+"</b>: <b>"+state.bearing.toFixed(1)+"°</b> من الشمال الحقيقي، نحو "+dirs[Math.round(state.bearing/45)%8]+".<br>المسافة إلى الكعبة المشرفة: <b>"+distanceKm(state.lat,state.lon).toLocaleString("ar-EG")+" كم</b>";
+  var html="اتجاه القبلة من <b>"+(state.place||"موقعك")+"</b>: <b>"+state.bearing.toFixed(1)+"°</b> من الشمال الحقيقي، نحو "+dirs[Math.round(state.bearing/45)%8]+".<br>المسافة إلى الكعبة المشرفة: <b>"+state.distKm.toLocaleString("ar-EG")+" كم</b>";
   if(state.gpsAccuracy!==null)html+="<br>دقة GPS: <b>±"+Math.round(state.gpsAccuracy)+" م</b>"+(state.gpsAccuracy>100?" — انتظر ثوانيَ في مكان مفتوح لتحسينها":"");
   html+="<br>تصحيح الانحراف المغناطيسي WMM2025: <b>"+(state.declination>=0?"+":"")+state.declination.toFixed(1)+"°</b>";
   if(state.heading!==null){
@@ -835,51 +917,107 @@ function renderQibla(){
     html+="<br>"+(Math.abs(diff)<=3?"✅ أنت متجه إلى القبلة الآن":("أدر الهاتف <b>"+Math.abs(diff).toFixed(1)+"°</b> نحو "+(diff>0?"اليمين ↻":"اليسار ↺")));
   }
   $("qiblaInfo").innerHTML=html;
-  if(typeof updateQiblaCamera==="function")updateQiblaCamera();
+  scheduleQiblaFrame();
 }
 function onOrient(e){
   var isAbs=(e.type==="deviceorientationabsolute"||e.absolute===true);
   if(isAbs)state.absoluteSeen=true;
   if(state.absoluteSeen&&!isAbs&&typeof e.webkitCompassHeading!=="number")return;
-  var screenAngle=(window.screen&&screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);
-  var h=null;
-  if(typeof e.webkitCompassHeading==="number"){
-    h=(e.webkitCompassHeading+screenAngle)%360;
+  if(typeof e.webkitCompassHeading==="number")
     state.headingAccuracy=(typeof e.webkitCompassAccuracy==="number")?e.webkitCompassAccuracy:null;
-  }else if(e.alpha!==null&&e.alpha!==undefined){
-    h=(360-e.alpha+screenAngle)%360;
-  }
-  if(h===null||isNaN(h))return;
-  if(state.magneticHeading===null)state.magneticHeading=h;
-  else{
-    var d=((h-state.magneticHeading+540)%360)-180;
-    state.magneticHeading=(state.magneticHeading+d*(Math.abs(d)>35?0.65:0.32)+360)%360;
-  }
-  state.heading=(state.magneticHeading+(state.declination||0)+360)%360;
-  $("dial").style.transform="rotate("+(-state.heading)+"deg)";
-  var camAz=cameraAzimuth(e,isAbs,screenAngle);
-  if(camAz!==null&&!isNaN(camAz)){
-    if(state.camMagnetic===null)state.camMagnetic=camAz;
-    else{var cd=((camAz-state.camMagnetic+540)%360)-180;state.camMagnetic=(state.camMagnetic+cd*(Math.abs(cd)>35?0.65:0.32)+360)%360;}
-    state.camHeading=(state.camMagnetic+(state.declination||0)+360)%360;
-    if(state.camStream)updateQiblaCamera();
-  }
-  var now=Date.now();
-  if(now-state.lastInfo>180){state.lastInfo=now;renderQibla();}
+  var screenAngle=(window.screen&&screen.orientation&&typeof screen.orientation.angle==="number")?screen.orientation.angle:(window.orientation||0);
+  var cam=cameraMagnetic(e,isAbs,screenAngle);
+  var top=topMagnetic(e,isAbs,screenAngle);
+  var upright=Math.abs(Math.cos(rad(e.beta||0))*Math.cos(rad(e.gamma||0)))<0.45;
+  var h=upright&&cam!==null?cam:top;
+  if(h!==null&&!isNaN(h)){state.magneticHeading=h;state.targetHeading=trueHeading(h);}
+  if(cam!==null&&!isNaN(cam)){state.camMagnetic=cam;state.rawCamMagnetic=cam;state.targetCamHeading=trueHeading(cam);}
+  scheduleQiblaFrame();
 }
-function cameraAzimuth(e,isAbs,screenAngle){
-  if(typeof e.webkitCompassHeading==="number")return (e.webkitCompassHeading+screenAngle+360)%360;
-  if(!isAbs&&!state.absoluteSeen)return null;
-  if(e.alpha===null||e.alpha===undefined||e.beta===null||e.beta===undefined||e.gamma===null||e.gamma===undefined)return null;
-  var a=rad(e.alpha),b=rad(e.beta),g=rad(e.gamma);
-  var east=-(Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.sin(b)*Math.cos(g));
-  var north=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.sin(b)*Math.cos(g);
-  if(Math.hypot(east,north)<0.15)return null;
-  return (Math.atan2(east,north)*180/Math.PI+360)%360;
-}
+function cameraAzimuth(){return null;}
 function qiblaDiff(){
-  if(state.bearing===null||state.bearing===undefined||state.camHeading===null)return null;
-  return ((state.bearing-state.camHeading+540)%360)-180;
+  if(state.bearing===null||state.bearing===undefined||state.displayCamHeading===null)return null;
+  return angDiff(state.bearing,state.displayCamHeading);
+}
+function scheduleQiblaFrame(){
+  if(state.rafId===null)state.rafId=requestAnimationFrame(frameQibla);
+}
+function smoothToward(cur,target,dt){
+  if(target===null||target===undefined)return cur;
+  if(cur===null||cur===undefined)return target;
+  var k=1-Math.exp(-dt/55);
+  return norm360(cur+angDiff(target,cur)*k);
+}
+function frameQibla(ts){
+  state.rafId=null;
+  var dt=state.lastFrame?Math.min(50,ts-state.lastFrame):16;
+  state.lastFrame=ts;
+  state.displayHeading=smoothToward(state.displayHeading,state.targetHeading,dt);
+  state.displayCamHeading=smoothToward(state.displayCamHeading,state.targetCamHeading,dt);
+  state.heading=state.displayHeading;state.camHeading=state.displayCamHeading;
+  var dial=$("dial");
+  if(dial&&state.displayHeading!==null)dial.style.transform="rotate("+(-state.displayHeading)+"deg)";
+  var stage=$("qiblaCam");
+  if(stage&&!stage.hidden&&state.bearing!==null&&state.bearing!==undefined&&state.displayCamHeading!==null){
+    var diff=qiblaDiff();
+    var mark=$("qiblaCamMark"),beam=$("qiblaCamBeam");
+    var w=stage.clientWidth||360;
+    var x=Math.max(-1,Math.min(1,Math.tan(rad(diff))/Math.tan(rad(35))))*w*0.46;
+    mark.style.transform="translate3d(calc(-50% + "+x.toFixed(1)+"px),-50%,0)";
+    var beamH=stage.clientHeight*0.64;
+    beam.style.transform="translateX(-50%) rotate("+(Math.atan2(x,beamH)*180/Math.PI).toFixed(2)+"deg)";
+    var aligned=Math.abs(diff)<=2;
+    if(aligned!==state.camAligned){
+      stage.classList.toggle("aligned",aligned);
+      if(aligned&&navigator.vibrate&&Date.now()-state.lastVibrate>1500){navigator.vibrate(70);state.lastVibrate=Date.now();}
+      state.camAligned=aligned;
+    }
+  }
+  if(ts-state.lastCamText>220){state.lastCamText=ts;updateQiblaCameraText();renderQiblaText();}
+  var moving=(state.targetCamHeading!==null&&state.displayCamHeading!==null&&Math.abs(angDiff(state.targetCamHeading,state.displayCamHeading))>0.03)
+    ||(state.targetHeading!==null&&state.displayHeading!==null&&Math.abs(angDiff(state.targetHeading,state.displayHeading))>0.03);
+  if(state.camStream||moving)scheduleQiblaFrame();
+}
+function diagText(){
+  var acc=state.headingAccuracy===null?"غير متاحة":(state.headingAccuracy<0?"غير صالحة — عاير بحركة 8":"±"+Math.round(state.headingAccuracy)+"°"+(state.headingAccuracy>20?" — سيئة، عاير بحركة 8 بعيداً عن الحديد":""));
+  return "تشخيص: سمت الكاميرا الخام "+(state.rawCamMagnetic===null?"—":state.rawCamMagnetic.toFixed(1)+"° مغناطيسي")
+    +" · انحراف WMM "+((state.declination||0)>=0?"+":"")+(state.declination||0).toFixed(1)+"°"
+    +" · معايرة "+(state.calOffset>=0?"+":"")+state.calOffset.toFixed(1)+"°"
+    +" · دقة البوصلة "+acc;
+}
+function updateQiblaCameraText(){
+  var stage=$("qiblaCam");if(!stage||stage.hidden)return;
+  var msg=$("qiblaCamMsg"),stats=$("qiblaCamStats");
+  var d=diagText(),dg=$("qiblaDiag");
+  if(dg&&d!==state.lastDiagText){state.lastDiagText=d;dg.textContent=d;}
+  if(state.lat===null||state.bearing===null||state.bearing===undefined){
+    msg.textContent="جارٍ تحديد موقعك بدقة GPS…";stats.innerHTML="اسمح بالوصول إلى الموقع، وانتظر ثوانيَ في مكان مفتوح.";return;
+  }
+  var diff=qiblaDiff();
+  var dist=state.distKm.toLocaleString("ar-EG");
+  var gps=(state.gpsAccuracy!==null)?(" · دقة GPS: <b>±"+Math.round(state.gpsAccuracy)+" م</b>"):"";
+  if(diff===null){
+    msg.textContent="حرّك الهاتف ببطء حتى تلتقط الحساسات الاتجاه";
+    stats.innerHTML="اتجاه القبلة: <b>"+state.bearing.toFixed(1)+"°</b> · المسافة إلى مكة: <b>"+dist+" كم</b>"+gps+"<br>عاير البوصلة بحركة 8 بعيداً عن الحديد والمغناطيس.";
+    return;
+  }
+  var aligned=Math.abs(diff)<=2;
+  msg.textContent=aligned?"✅ أنت باتجاه القبلة":("لفّ "+(diff>0?"يميناً ↻":"يساراً ↺")+" "+Math.abs(diff).toFixed(1)+"° حتى تصل الكعبة إلى الخط الأوسط");
+  stats.innerHTML="القبلة: <b>"+state.bearing.toFixed(1)+"°</b> · اتجاه الكاميرا: <b>"+state.displayCamHeading.toFixed(1)+"°</b> · المتبقي: <b>"+Math.abs(diff).toFixed(1)+"°</b><br>المسافة إلى مكة: <b>"+dist+" كم</b>"+gps;
+}
+
+function syncCalUI(){
+  var r=$("qiblaCalRange"),v=$("qiblaCalVal");
+  if(r)r.value=state.calOffset;
+  if(v)v.textContent=(state.calOffset>=0?"+":"")+state.calOffset.toFixed(1)+"°";
+  var dg=$("qiblaDiag");if(dg){state.lastDiagText=diagText();dg.textContent=state.lastDiagText;}
+}
+function setCalOffset(v){
+  state.calOffset=Math.max(-180,Math.min(180,Math.round(v*2)/2));
+  try{localStorage.setItem("mqm-qibla-cal",String(state.calOffset));}catch(e){}
+  if(state.magneticHeading!==null)state.targetHeading=trueHeading(state.magneticHeading);
+  if(state.camMagnetic!==null)state.targetCamHeading=trueHeading(state.camMagnetic);
+  syncCalUI();scheduleQiblaFrame();
 }
 function updateQiblaCamera(){
   var stage=$("qiblaCam");if(!stage||stage.hidden)return;
@@ -888,7 +1026,7 @@ function updateQiblaCamera(){
     msg.textContent="جارٍ تحديد موقعك بدقة GPS…";stats.innerHTML="اسمح بالوصول إلى الموقع، وانتظر ثوانيَ في مكان مفتوح.";return;
   }
   var diff=qiblaDiff();
-  var dist=distanceKm(state.lat,state.lon).toLocaleString("ar-EG");
+  var dist=state.distKm.toLocaleString("ar-EG");
   var gps=(state.gpsAccuracy!==null)?(" · دقة GPS: <b>±"+Math.round(state.gpsAccuracy)+" م</b>"):"";
   if(diff===null){
     msg.textContent="حرّك الهاتف ببطء حتى تلتقط الحساسات الاتجاه";
@@ -927,6 +1065,18 @@ function requestCompass(){
 $("compassBtn").onclick=function(){
   requestCompass().then(function(ok){if(!ok)$("qiblaInfo").textContent="لم يُسمح باستعمال البوصلة. الاتجاه بالدرجات ظاهر أعلاه.";});
 };
+document.querySelectorAll("[data-cal]").forEach(function(b){b.onclick=function(){setCalOffset(state.calOffset+parseFloat(b.dataset.cal));};});
+$("qiblaCalRange").oninput=function(){setCalOffset(parseFloat(this.value));};
+$("qiblaCalReset").onclick=function(){setCalOffset(0);};
+$("qiblaCalNow").onclick=function(){
+  ensureQiblaCache();
+  if(state.bearing===null||state.bearing===undefined||state.camMagnetic===null){
+    $("qiblaDiag").textContent="افتح الكاميرا وحدّد موقعك أولاً، وقف باتجاه القبلة المعروف ثم اضغط المعايرة.";return;
+  }
+  setCalOffset(angDiff(state.bearing,norm360(state.camMagnetic+(state.declination||0))));
+  $("qiblaDiag").textContent="تمت المعايرة وحُفظت لهذا الهاتف. "+diagText();
+};
+syncCalUI();
 $("qiblaCamStop").onclick=function(){stopQiblaCamera("أُوقفت الكاميرا. البوصلة والدرجات ما زالت تعمل أسفلها.");};
 $("qiblaCamBtn").onclick=function(){
   if(state.camStream){stopQiblaCamera();return;}
@@ -937,7 +1087,7 @@ $("qiblaCamBtn").onclick=function(){
   $("qiblaCamBtn").textContent="جارٍ فتح الكاميرا…";
   requestCompass().then(function(){
     locateMe();
-    return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280,max:1280},height:{ideal:720,max:960},frameRate:{ideal:30,max:30}},audio:false});
   }).then(function(stream){
     state.camStream=stream;
     var stage=$("qiblaCam");stage.hidden=false;
@@ -945,7 +1095,7 @@ $("qiblaCamBtn").onclick=function(){
     var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
     $("qiblaCamBtn").textContent="⏹ إيقاف الكاميرا";
     $("qiblaCamNote").textContent="أمسك الهاتف عمودياً كأنك تصوّر، ولفّ ببطء حتى تصل الكعبة 🕋 إلى الخط الأوسط. عاير البوصلة بحركة 8، وابتعد عن الحديد والمغناطيس وأغطية الهاتف المغناطيسية. الكاميرا لا تُسجَّل ولا تُرسل.";
-    if(state.lat!==null)renderQibla();updateQiblaCamera();
+    if(state.lat!==null)renderQibla();scheduleQiblaFrame();
     stage.scrollIntoView({behavior:"smooth",block:"center"});
   }).catch(function(err){
     stopQiblaCamera();
@@ -1009,7 +1159,8 @@ function locateMe(){
     var lat=pos.coords.latitude,lon=pos.coords.longitude;
     state.gpsAccuracy=(typeof pos.coords.accuracy==="number")?pos.coords.accuracy:null;
     var moved=(state.lat===null||Math.abs(lat-state.lat)>0.01||Math.abs(lon-state.lon)>0.01);
-    setPlace(lat,lon,first?"موقعك الحالي":state.place,first||moved);
+    var tiny=(state.lat!==null&&Math.abs(lat-state.lat)<0.00005&&Math.abs(lon-state.lon)<0.00005);
+    if(first||moved||!tiny)setPlace(lat,lon,first?"موقعك الحالي":state.place,first||moved);
     if(first){
       first=false;
       fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage=ar")
@@ -1021,7 +1172,7 @@ function locateMe(){
   },function(){
     $("placeName").textContent="لم نتمكن من تحديد موقعك — اسمح بالوصول إلى الموقع، أو ابحث عن مدينتك بالاسم.";
     $("qiblaInfo").textContent="لم نتمكن من تحديد موقعك — اسمح بالوصول إلى الموقع ثم حاول مجدداً.";
-  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:5000});
 }
 $("locateBtn").onclick=locateMe;
 $("qiblaLocateBtn").onclick=locateMe;
