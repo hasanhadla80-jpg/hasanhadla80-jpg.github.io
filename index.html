@@ -613,6 +613,23 @@ if(location.hash.indexOf("#podcast-")===0){
 #qiblaMark .kaaba{position:absolute;left:0;top:0;font-size:30px;transform:translate(-50%,-50%) translateY(calc(var(--compass-size)/-2 + 74px))}
 #compass .center{position:absolute;left:50%;top:50%;width:16px;height:16px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%);z-index:3}
 #qiblaInfo{text-align:center;font-size:16.5px}
+#qiblaCamBtn{margin-top:10px}
+#qiblaCam{position:relative;width:100%;max-width:520px;aspect-ratio:3/4;max-height:74vh;margin:14px auto 0;border:2px solid var(--gold);border-radius:18px;overflow:hidden;background:#000}
+#qiblaCam[hidden]{display:none}
+#qiblaVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#qiblaCamSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#qiblaCamCenter{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.55);transform:translateX(-50%);pointer-events:none}
+#qiblaCamCenter:before{content:"▼";position:absolute;left:50%;top:8px;transform:translateX(-50%);color:#fff;font-size:20px;text-shadow:0 1px 6px #000}
+#qiblaCamMark{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:left .12s linear;filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
+#qiblaCamMark .k{font-size:54px;line-height:1}
+#qiblaCamMark .a{font-size:30px;color:var(--gold);line-height:1}
+#qiblaCam.aligned{border-color:#35d07f;box-shadow:0 0 0 3px rgba(53,208,127,.45)}
+#qiblaCam.aligned #qiblaCamMark .a{color:#35d07f}
+#qiblaCamMsg{position:absolute;left:12px;right:12px;top:42px;text-align:center;background:rgba(30,42,48,.88);color:var(--ivory);border:1px solid var(--gold);border-radius:14px;padding:10px 12px;font-size:19px;font-weight:700;pointer-events:none}
+#qiblaCam.aligned #qiblaCamMsg{border-color:#35d07f;color:#b9ffd8}
+#qiblaCamStats{position:absolute;left:12px;right:12px;bottom:64px;text-align:center;background:rgba(30,42,48,.88);color:var(--ivory);border-radius:14px;padding:9px 12px;font-size:14.5px;line-height:1.9;pointer-events:none}
+#qiblaCamStats b{color:var(--gold)}
+#qiblaCamStop{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-height:46px}
 #qiblaInfo b{color:var(--gold);font-size:20px}
 .adhkar-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .atab{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:30px;padding:7px 22px;font-size:15.5px;cursor:pointer;font-family:inherit}
@@ -697,8 +714,19 @@ if(location.hash.indexOf("#podcast-")===0){
 
   <section class="tool tool-panel" id="qiblaTool" aria-label="اتجاه القبلة">
     <h3>🧭 اتجاه القبلة</h3>
-    <p class="sub">حدّد موقعك بدقة GPS ثم فعّل البوصلة، وأمسك الهاتف أفقياً بعيداً عن الحديد والمغناطيس، واتبع السهم الذهبي حتى يصل إلى العلامة أعلى البوصلة.</p>
+    <p class="sub">الأدق: افتح الكاميرا وأمسك الهاتف عمودياً كأنك تصوّر، ولفّ حتى تصل الكعبة إلى الخط الأوسط. أو حدّد موقعك وفعّل البوصلة واتبع السهم الذهبي.</p>
     <button class="tbtn wide" id="qiblaLocateBtn" type="button">📍 تحديد موقعي بدقة للقبلة</button>
+    <button class="tbtn wide" id="qiblaCamBtn" type="button">📷 افتح الكاميرا لاتجاه القبلة</button>
+    <div id="qiblaCam" hidden>
+      <video id="qiblaVideo" autoplay muted playsinline aria-label="كاميرا اتجاه القبلة"></video>
+      <svg id="qiblaCamSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line id="qiblaCamBeam" x1="50" y1="100" x2="50" y2="38" stroke="#B07C48" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+      <div id="qiblaCamCenter"></div>
+      <div id="qiblaCamMark"><div class="k">🕋</div><div class="a">⬆</div></div>
+      <div id="qiblaCamMsg">جارٍ تجهيز الكاميرا والقبلة…</div>
+      <div id="qiblaCamStats"></div>
+      <button class="tbtn" id="qiblaCamStop" type="button">⏹ إيقاف الكاميرا</button>
+    </div>
+    <p class="note" id="qiblaCamNote" style="text-align:center">وضع الكاميرا: أمسك الهاتف عمودياً كأنك تصوّر، ولفّ حتى تصل الكعبة 🕋 إلى الخط الأوسط. الكاميرا لا تُسجَّل ولا تُرسل؛ تُعرض على شاشتك فقط.</p>
     <div class="compass-wrap">
       <div id="compass"><div id="dial">
         <span class="dir n" style="left:50%;top:9%">شمال</span>
@@ -739,12 +767,12 @@ if(location.hash.indexOf("#podcast-")===0){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var KAABA={lat:21.422487,lon:39.826206};
-var state={lat:null,lon:null,place:"",tz:null,timings:null,timer:null,heading:null,magneticHeading:null,declination:null,bearing:null,gpsAccuracy:null,headingAccuracy:null,absoluteSeen:false,watchId:null,lastInfo:0};
+var state={lat:null,lon:null,place:"",tz:null,timings:null,timer:null,heading:null,magneticHeading:null,declination:null,bearing:null,gpsAccuracy:null,headingAccuracy:null,absoluteSeen:false,watchId:null,lastInfo:0,camStream:null,camMagnetic:null,camHeading:null,camAligned:false,lastVibrate:0};
 try{var saved=JSON.parse(localStorage.getItem("mqm-place")||"null");if(saved&&saved.lat)state=Object.assign(state,saved);}catch(e){}
 function save(){try{localStorage.setItem("mqm-place",JSON.stringify({lat:state.lat,lon:state.lon,place:state.place}));}catch(e){}}
 document.querySelectorAll(".tools-tab").forEach(function(b){b.onclick=function(){
   document.querySelectorAll(".tools-tab").forEach(function(x){x.classList.toggle("on",x===b)});
-  document.querySelectorAll(".tool-panel").forEach(function(x){x.classList.toggle("active",x.id===b.dataset.tool)});
+  document.querySelectorAll(".tool-panel").forEach(function(x){x.classList.toggle("active",x.id===b.dataset.tool)});if(b.dataset.tool!=="qiblaTool"&&typeof stopQiblaCamera==="function")stopQiblaCamera();
 };});
 (function(){var dial=$("dial");for(var i=0;i<72;i++){var t=document.createElement("span");t.className="tick"+(i%6===0?" major":"");t.style.transform="rotate("+(i*5)+"deg) translateY(calc(var(--compass-size)/-2 + 4px)) translateX(-50%)";dial.appendChild(t);}})();
 function rad(d){return d*Math.PI/180}
@@ -807,6 +835,7 @@ function renderQibla(){
     html+="<br>"+(Math.abs(diff)<=3?"✅ أنت متجه إلى القبلة الآن":("أدر الهاتف <b>"+Math.abs(diff).toFixed(1)+"°</b> نحو "+(diff>0?"اليمين ↻":"اليسار ↺")));
   }
   $("qiblaInfo").innerHTML=html;
+  if(typeof updateQiblaCamera==="function")updateQiblaCamera();
 }
 function onOrient(e){
   var isAbs=(e.type==="deviceorientationabsolute"||e.absolute===true);
@@ -828,15 +857,105 @@ function onOrient(e){
   }
   state.heading=(state.magneticHeading+(state.declination||0)+360)%360;
   $("dial").style.transform="rotate("+(-state.heading)+"deg)";
+  var camAz=cameraAzimuth(e,isAbs,screenAngle);
+  if(camAz!==null&&!isNaN(camAz)){
+    if(state.camMagnetic===null)state.camMagnetic=camAz;
+    else{var cd=((camAz-state.camMagnetic+540)%360)-180;state.camMagnetic=(state.camMagnetic+cd*(Math.abs(cd)>35?0.65:0.32)+360)%360;}
+    state.camHeading=(state.camMagnetic+(state.declination||0)+360)%360;
+    if(state.camStream)updateQiblaCamera();
+  }
   var now=Date.now();
   if(now-state.lastInfo>180){state.lastInfo=now;renderQibla();}
 }
-$("compassBtn").onclick=function(){
-  function start(){window.addEventListener("deviceorientationabsolute",onOrient,true);window.addEventListener("deviceorientation",onOrient,true);$("compassBtn").textContent="البوصلة مفعّلة — حرّك الهاتف"; }
+function cameraAzimuth(e,isAbs,screenAngle){
+  if(typeof e.webkitCompassHeading==="number")return (e.webkitCompassHeading+screenAngle+360)%360;
+  if(!isAbs&&!state.absoluteSeen)return null;
+  if(e.alpha===null||e.alpha===undefined||e.beta===null||e.beta===undefined||e.gamma===null||e.gamma===undefined)return null;
+  var a=rad(e.alpha),b=rad(e.beta),g=rad(e.gamma);
+  var east=-(Math.cos(a)*Math.sin(g)+Math.sin(a)*Math.sin(b)*Math.cos(g));
+  var north=-Math.sin(a)*Math.sin(g)+Math.cos(a)*Math.sin(b)*Math.cos(g);
+  if(Math.hypot(east,north)<0.15)return null;
+  return (Math.atan2(east,north)*180/Math.PI+360)%360;
+}
+function qiblaDiff(){
+  if(state.bearing===null||state.bearing===undefined||state.camHeading===null)return null;
+  return ((state.bearing-state.camHeading+540)%360)-180;
+}
+function updateQiblaCamera(){
+  var stage=$("qiblaCam");if(!stage||stage.hidden)return;
+  var msg=$("qiblaCamMsg"),stats=$("qiblaCamStats"),mark=$("qiblaCamMark"),beam=$("qiblaCamBeam");
+  if(state.lat===null||state.bearing===null||state.bearing===undefined){
+    msg.textContent="جارٍ تحديد موقعك بدقة GPS…";stats.innerHTML="اسمح بالوصول إلى الموقع، وانتظر ثوانيَ في مكان مفتوح.";return;
+  }
+  var diff=qiblaDiff();
+  var dist=distanceKm(state.lat,state.lon).toLocaleString("ar-EG");
+  var gps=(state.gpsAccuracy!==null)?(" · دقة GPS: <b>±"+Math.round(state.gpsAccuracy)+" م</b>"):"";
+  if(diff===null){
+    msg.textContent="حرّك الهاتف ببطء حتى تلتقط الحساسات الاتجاه";
+    stats.innerHTML="اتجاه القبلة: <b>"+state.bearing.toFixed(1)+"°</b> · المسافة إلى مكة: <b>"+dist+" كم</b>"+gps+"<br>عاير البوصلة بحركة 8 بعيداً عن الحديد والمغناطيس.";
+    mark.style.left="50%";beam.setAttribute("x2","50");stage.classList.remove("aligned");state.camAligned=false;return;
+  }
+  var aligned=Math.abs(diff)<=2;
+  var x=50+Math.max(-1,Math.min(1,Math.tan(rad(diff))/Math.tan(rad(35))))*46;
+  mark.style.left=x+"%";beam.setAttribute("x2",x.toFixed(1));
+  beam.setAttribute("stroke",aligned?"#35d07f":"#B07C48");
+  stage.classList.toggle("aligned",aligned);
+  if(aligned&&!state.camAligned&&navigator.vibrate&&Date.now()-state.lastVibrate>1500){navigator.vibrate(70);state.lastVibrate=Date.now();}
+  state.camAligned=aligned;
+  msg.textContent=aligned?"✅ أنت باتجاه القبلة":("لفّ "+(diff>0?"يميناً ↻":"يساراً ↺")+" "+Math.abs(diff).toFixed(1)+"° حتى تصل الكعبة إلى الخط الأوسط");
+  stats.innerHTML="القبلة: <b>"+state.bearing.toFixed(1)+"°</b> · اتجاه الكاميرا: <b>"+state.camHeading.toFixed(1)+"°</b> · المتبقي: <b>"+Math.abs(diff).toFixed(1)+"°</b><br>المسافة إلى مكة: <b>"+dist+" كم</b>"+gps;
+}
+function stopQiblaCamera(note){
+  if(state.camStream){state.camStream.getTracks().forEach(function(t){t.stop()});state.camStream=null;}
+  var v=$("qiblaVideo");if(v)v.srcObject=null;
+  var stage=$("qiblaCam");if(stage){stage.hidden=true;stage.classList.remove("aligned");}
+  state.camAligned=false;
+  var btn=$("qiblaCamBtn");if(btn)btn.textContent="📷 افتح الكاميرا لاتجاه القبلة";
+  if(note)$("qiblaCamNote").textContent=note;
+}
+function startCompass(){
+  window.addEventListener("deviceorientationabsolute",onOrient,true);
+  window.addEventListener("deviceorientation",onOrient,true);
+  $("compassBtn").textContent="البوصلة مفعّلة — حرّك الهاتف";
+}
+function requestCompass(){
   if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
-    DeviceOrientationEvent.requestPermission().then(function(r){if(r==="granted")start();else $("qiblaInfo").textContent="لم يُسمح باستعمال البوصلة. الاتجاه بالدرجات ظاهر أعلاه.";}).catch(function(){});
-  }else start();
+    return DeviceOrientationEvent.requestPermission().then(function(r){if(r==="granted"){startCompass();return true;}return false;}).catch(function(){return false;});
+  }
+  startCompass();return Promise.resolve(true);
+}
+$("compassBtn").onclick=function(){
+  requestCompass().then(function(ok){if(!ok)$("qiblaInfo").textContent="لم يُسمح باستعمال البوصلة. الاتجاه بالدرجات ظاهر أعلاه.";});
 };
+$("qiblaCamStop").onclick=function(){stopQiblaCamera("أُوقفت الكاميرا. البوصلة والدرجات ما زالت تعمل أسفلها.");};
+$("qiblaCamBtn").onclick=function(){
+  if(state.camStream){stopQiblaCamera();return;}
+  if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $("qiblaCamNote").textContent="الكاميرا تحتاج صفحة آمنة HTTPS ومتصفحاً يدعمها — على الموقع الحي تعمل، وعلى ملف محلي قد لا تعمل. استعمل البوصلة والدرجات أسفلها.";
+    return;
+  }
+  $("qiblaCamBtn").textContent="جارٍ فتح الكاميرا…";
+  requestCompass().then(function(){
+    locateMe();
+    return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  }).then(function(stream){
+    state.camStream=stream;
+    var stage=$("qiblaCam");stage.hidden=false;
+    var v=$("qiblaVideo");v.srcObject=stream;
+    var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+    $("qiblaCamBtn").textContent="⏹ إيقاف الكاميرا";
+    $("qiblaCamNote").textContent="أمسك الهاتف عمودياً كأنك تصوّر، ولفّ ببطء حتى تصل الكعبة 🕋 إلى الخط الأوسط. عاير البوصلة بحركة 8، وابتعد عن الحديد والمغناطيس وأغطية الهاتف المغناطيسية. الكاميرا لا تُسجَّل ولا تُرسل.";
+    if(state.lat!==null)renderQibla();updateQiblaCamera();
+    stage.scrollIntoView({behavior:"smooth",block:"center"});
+  }).catch(function(err){
+    stopQiblaCamera();
+    $("qiblaCamNote").textContent=(err&&err.name==="NotAllowedError")
+      ?"لم يُسمح باستعمال الكاميرا — اسمح بها من إعدادات المتصفح إن أردت وضع الكاميرا، أو استعمل البوصلة والدرجات أسفلها."
+      :"تعذّر فتح الكاميرا على هذا الجهاز/المتصفح — استعمل البوصلة والدرجات أسفلها.";
+  });
+};
+document.addEventListener("visibilitychange",function(){if(document.hidden)stopQiblaCamera();});
+window.addEventListener("pagehide",function(){stopQiblaCamera();});
 var NAMES=[["Fajr","الفجر"],["Sunrise","الشروق"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
 function zonedNow(tz){
   try{return new Date(new Date().toLocaleString("en-US",{timeZone:tz}));}catch(e){return new Date();}
@@ -1028,7 +1147,7 @@ renderAdhkar();
   <p style="margin:10px 0"><a href="#books">الكتب</a> · <a href="#stories">القصص</a> · <a href="#prophets">قصص الأنبياء</a> · <a href="#seerah">السيرة</a> · <a href="#sahaba">الصحابة</a> · <a href="#novels">روايات</a> · <a href="#duas">أدعية</a> · <a href="#hadith">الأحاديث النبوية</a> · <a href="#podcast">البودكاست MP3</a> · <a href="#tools">مواقيت الصلاة والقبلة والأذكار</a></p>
   <p><a href="#privacy">سياسة الخصوصية</a></p>
   <p id="privacy" style="max-width:760px;margin:14px auto 0;font-size:13.5px;text-align:justify">
-    سياسة الخصوصية: هذا الموقع لا يجمع بيانات شخصية من الزوار ولا يطلب تسجيلاً. أداة مواقيت الصلاة والقبلة تستعمل موقعك فقط إذا ضغطت «تحديد موقعي» وسمحت بذلك، ويُرسل الإحداثي لحظة الحساب إلى خدمتي Aladhan وBigDataCloud لعرض المواقيت واسم مدينتك، ويُحفظ اختيارك في متصفحك أنت فقط لتسهيل زيارتك التالية. عند تفعيل إعلانات Google AdSense قد تستخدم Google ملفات تعريف الارتباط (Cookies) لعرض إعلانات مناسبة وقياس الأداء، ويمكنك التحكم بها من إعدادات متصفحك ومن صفحة إعدادات إعلانات Google. لا نبيع أي بيانات لأي طرف. سياسة الإعلانات: إعلانات هذا الموقع — عند تفعيلها — عائلية ومحدودة العدد، بلا نوافذ منبثقة وبلا إعلانات لاصقة أو ملء الشاشة. نطلب من شبكة الإعلانات حظر الفئات المحرّمة وغير المناسبة للعائلة، ومنها المحتوى الجنسي أو الإيحائي والمواعدة، والقمار واليانصيب، والخمر والمخدرات، والقروض الربوية والمنتجات المالية المحرّمة، والتنجيم والسحر، والموسيقى والترفيه غير المناسب، وكل ما يخالف الشريعة أو يسيء للدين. تصنيف الشبكات آلي وقد يخطئ أحياناً؛ فإذا ظهر إعلان مخالف فهو غير مقصود، ونحظره فور ملاحظته أو الإبلاغ عنه.
+    سياسة الخصوصية: هذا الموقع لا يجمع بيانات شخصية من الزوار ولا يطلب تسجيلاً. أداة مواقيت الصلاة والقبلة تستعمل موقعك فقط إذا ضغطت «تحديد موقعي» وسمحت بذلك، ويُرسل الإحداثي لحظة الحساب إلى خدمتي Aladhan وBigDataCloud لعرض المواقيت واسم مدينتك، ويُحفظ اختيارك في متصفحك أنت فقط لتسهيل زيارتك التالية. وضع الكاميرا في أداة القبلة يستعمل كاميرا هاتفك فقط إذا ضغطت زرّها وسمحت بذلك، لعرض اتجاه القبلة فوق الصورة على شاشتك؛ لا تُسجَّل الصورة ولا تُرسل ولا تُحفظ عندنا، وتتوقف الكاميرا فوراً عند ضغط «إيقاف» أو مغادرة الأداة أو إخفاء الصفحة. عند تفعيل إعلانات Google AdSense قد تستخدم Google ملفات تعريف الارتباط (Cookies) لعرض إعلانات مناسبة وقياس الأداء، ويمكنك التحكم بها من إعدادات متصفحك ومن صفحة إعدادات إعلانات Google. لا نبيع أي بيانات لأي طرف. سياسة الإعلانات: إعلانات هذا الموقع — عند تفعيلها — عائلية ومحدودة العدد، بلا نوافذ منبثقة وبلا إعلانات لاصقة أو ملء الشاشة. نطلب من شبكة الإعلانات حظر الفئات المحرّمة وغير المناسبة للعائلة، ومنها المحتوى الجنسي أو الإيحائي والمواعدة، والقمار واليانصيب، والخمر والمخدرات، والقروض الربوية والمنتجات المالية المحرّمة، والتنجيم والسحر، والموسيقى والترفيه غير المناسب، وكل ما يخالف الشريعة أو يسيء للدين. تصنيف الشبكات آلي وقد يخطئ أحياناً؛ فإذا ظهر إعلان مخالف فهو غير مقصود، ونحظره فور ملاحظته أو الإبلاغ عنه.
   </p>
 </footer>
 
